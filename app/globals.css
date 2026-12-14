@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html, body { max-width: 100%; overflow-x: hidden; }
+body { background: #0B0E11; }
+* { -webkit-tap-highlight-color: transparent; }
+
+.card { @apply rounded-xl border border-line bg-panel p-4; }
+.btn { @apply rounded-lg px-3 py-2 text-sm font-medium transition-colors; }
+.btn-primary { @apply bg-info text-white hover:brightness-110; }
+.btn-ghost { @apply border border-line text-dim hover:text-txt; }
+.input { @apply w-full rounded-lg border border-line bg-[#0E1319] px-3 py-2 text-sm outline-none focus:border-info; }
+.tabular { font-variant-numeric: tabular-nums; }
