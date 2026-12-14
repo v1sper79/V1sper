@@ -154,6 +154,30 @@ create policy p_pay_self on public.payments for select using (user_id = auth.uid
 drop policy if exists p_bt_self on public.backtest_runs;
 create policy p_bt_self on public.backtest_runs for select using (user_id = auth.uid());
 
+-- 导入接口需要的两条写策略（只允许写入「已平仓 + imported」的历史行，绕不过开仓 RPC）
+drop policy if exists p_orders_import on public.paper_orders;
+create policy p_orders_import on public.paper_orders for insert
+  with check (user_id = auth.uid() and imported = true and status = 'closed');
+
+drop policy if exists p_profiles_upd on public.profiles;
+create policy p_profiles_upd on public.profiles for update
+  using (id = auth.uid()) with check (id = auth.uid());
+
+drop policy if exists p_audit_ins on public.audit_logs;
+create policy p_audit_ins on public.audit_logs for insert
+  with check (user_id = auth.uid());
+
+-- 显式授权，不依赖项目级「自动授予新表 API 访问」开关
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.paper_accounts, public.paper_orders,
+  public.signals, public.audit_logs, public.subscriptions, public.payments,
+  public.backtest_runs to authenticated;
+grant insert, update on public.profiles to authenticated;
+grant insert on public.paper_orders to authenticated;
+grant insert on public.audit_logs to authenticated;
+
+select pg_notify('pgrst', 'reload schema');
+
 -- activations 不给任何用户读权限（只有 service_role 能碰）
 
 -- ============================================================
